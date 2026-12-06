@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8fafc">
+  <title>CipherQuest Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="CipherQuest Lab home">
+        <span class="brand-mark" aria-hidden="true">CQ</span>
+        <span><strong>CipherQuest</strong><small>LAB / FIELD INTELLIGENCE</small></span>
+      </a>
+      <div class="header-actions">
+        <span class="system-status"><i></i> SYSTEM READY</span>
+        <button class="icon-button" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme">
+          <span aria-hidden="true">◐</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div>
+          <p class="eyebrow">TRAINING TERMINAL <span>/</span> 01</p>
+          <h1>Think like a<br><em>codebreaker.</em></h1>
+          <p class="intro-copy">Explore the mechanics behind classic ciphers, then put your skills to work in the field.</p>
+        </div>
+        <div class="intro-aside">
+          <span class="aside-index">FIELD NOTE 001</span>
+          <p>Every cipher tells a story.<br>Learn to read between the letters.</p>
+          <span class="aside-rule"></span>
+        </div>
+      </section>
+
+      <nav class="mode-tabs" aria-label="Training modes">
+        <button class="mode-tab active" data-mode="lab" type="button"><span class="tab-index">01</span> Cipher Lab</button>
+        <button class="mode-tab" data-mode="quest" type="button"><span class="tab-index">02</span> Field Quest</button>
+        <span class="tab-indicator"></span>
+      </nav>
+
+      <section class="mode-panel active" id="lab-panel" aria-labelledby="lab-heading">
+        <div class="section-heading">
+          <div><p class="eyebrow">SANDBOX</p><h2 id="lab-heading">Cipher Lab</h2></div>
+          <p>Configure a cipher, run a message, inspect every step.</p>
+        </div>
+        <div class="lab-layout">
+          <div class="card lab-controls">
+            <div class="field-row">
+              <label class="field">Cipher
+                <select id="cipher-select">
+                  <option value="caesar">Caesar</option>
+                  <option value="columnar">Columnar transposition</option>
+                  <option value="xor">XOR</option>
+                  <option value="hill">Hill matrix</option>
+                  <option value="rsa">RSA</option>
+                </select>
+              </label>
+              <label class="field">Operation
+                <select id="operation-select">
+                  <option value="encrypt">Encrypt</option>
+                  <option value="decrypt">Decrypt</option>
+                </select>
+              </label>
+            </div>
+            <label class="field">Input message
+              <textarea id="input-text" rows="5" placeholder="Type or paste a message..."></textarea>
+            </label>
+            <div class="field-label-row"><span class="field-title">KEY CONFIGURATION</span><button class="text-button" id="load-example" type="button">Load example ↗</button></div>
+            <div id="key-config" class="key-config" aria-live="polite"></div>
+            <button id="run-cipher" class="button button-primary full-button" type="button">Run encryption <span aria-hidden="true">→</span></button>
+          </div>
+          <div class="lab-results">
+            <article class="card output-card">
+              <div class="card-heading"><div><p class="eyebrow">RESULT</p><h3>Output</h3></div><div class="button-group"><button class="small-button" id="copy-output" type="button">Copy</button><button class="small-button" id="swap-output" type="button">Send to input ↓</button></div></div>
+              <pre id="output-text" class="output-content placeholder">Your result will appear here.</pre>
+              <p id="lab-error" class="inline-error" role="alert"></p>
+            </article>
+            <article class="card trace-card">
+              <div class="card-heading"><div><p class="eyebrow">TRANSPARENT BY DESIGN</p><h3>Execution trace</h3></div><div class="button-group"><button class="small-button" id="play-trace" type="button" disabled>▶ Play steps</button><button class="small-button" id="show-all" type="button" disabled>Show all</button></div></div>
+              <div id="trace-list" class="trace-list"><p class="empty-note">Run a cipher to see its execution trace.</p></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="mode-panel" id="quest-panel" aria-labelledby="quest-heading" hidden>
+        <div class="section-heading">
+          <div><p class="eyebrow">OPERATIONS</p><h2 id="quest-heading">Field Quest</h2></div>
+          <p>Five intercepted messages. One analyst standing between the signal and the silence.</p>
+        </div>
+        <div class="quest-topline">
+          <div class="mission-progress"><div class="progress-label"><span id="level-label">MISSION 01 / 05</span><span id="progress-value">0%</span></div><div class="progress-track"><span id="progress-fill"></span></div><div class="level-dots" id="level-dots"></div></div>
+          <div class="scoreboard"><div><span class="eyebrow">TOTAL SCORE</span><strong id="score-value">000</strong></div><div><span class="eyebrow">STREAK</span><strong id="streak-value">00 <small>in a row</small></strong></div></div>
+        </div>
+        <div id="quest-content" class="quest-content">
+          <article class="card mission-card">
+            <div class="mission-meta"><span id="mission-type" class="status-badge">CAESAR CIPHER</span><span id="mission-index" class="muted-label">MISSION 01</span></div>
+            <h3 id="mission-title">Establishing secure link…</h3>
+            <p id="mission-briefing" class="mission-briefing">Loading the next intercepted message.</p>
+            <div class="intercept-label"><span>INTERCEPTED MESSAGE</span><span id="cipher-hint-label">ENCRYPTED</span></div>
+            <pre id="intercepted-text" class="intercepted-text"></pre>
+            <div class="key-clue"><span class="clue-icon" aria-hidden="true">i</span><div><span>FIELD CLUE</span><p id="key-clue"></p></div></div>
+            <div class="answer-area">
+              <label class="field">Decoded message
+                <input id="quest-answer" type="text" autocomplete="off" placeholder="Enter the recovered plaintext...">
+              </label>
+              <button id="verify-answer" class="button button-primary" type="button">Verify answer <span aria-hidden="true">→</span></button>
+            </div>
+            <div id="quest-feedback" class="quest-feedback" aria-live="polite"></div>
+          </article>
+          <aside class="quest-sidebar">
+            <article class="card hint-card">
+              <div class="card-heading"><div><p class="eyebrow">INTELLIGENCE SUPPORT</p><h3>Progressive hints</h3></div><span id="hints-remaining" class="hint-count">3 left</span></div>
+              <p class="muted-copy">Each request reveals another clue and reduces your mission score.</p>
+              <div id="hint-history" class="hint-history"></div>
+              <button id="request-hint" class="button button-secondary full-button" type="button">Request next hint <span aria-hidden="true">↗</span></button>
+            </article>
+            <article class="card field-note-card"><span class="eyebrow">ANALYST'S NOTE</span><p>Take your time. The trace in Cipher Lab shows exactly how each method transforms a message.</p><button id="open-lab" class="text-button" type="button">Explore the lab ↗</button></article>
+          </aside>
+        </div>
+        <div class="quest-actions"><button id="solution-button" class="text-button" type="button" hidden>View solution trace ↗</button><button id="next-mission" class="button button-primary" type="button" hidden>Next mission <span aria-hidden="true">→</span></button><button id="bonus-challenge" class="button button-secondary" type="button">Generate bonus challenge ✳</button><button id="return-campaign" class="text-button" type="button" hidden>Return to mission ↗</button><button id="reset-quest" class="text-button" type="button">Restart quest</button></div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="footer-credit">
+        <span>CIPHERQUEST LAB</span>
+        <span>Made by <strong>Abrar Ahmad</strong></span>
+      </div>
+      <nav class="footer-links" aria-label="Creator links">
+        <a href="https://portfolio-psi-black-23.vercel.app/" target="_blank" rel="noopener noreferrer">Portfolio <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/ibrar-verse" target="_blank" rel="noopener noreferrer">GitHub · Ibrar-verse <span aria-hidden="true">↗</span></a>
+      </nav>
+    </footer>
+  </div>
+
+  <dialog id="solution-dialog" class="solution-dialog">
+    <div class="dialog-heading"><div><p class="eyebrow">AFTER-ACTION REPORT</p><h2>Solution trace</h2></div><button id="close-dialog" class="icon-button" type="button" aria-label="Close solution trace">×</button></div>
+    <p id="solution-output" class="solution-output"></p>
+    <div id="solution-trace" class="trace-list"></div>
+  </dialog>
+</body>
+</html>
