@@ -40,6 +40,18 @@ class AnswerRequest(PlayerRequest):
     answer: str
 
 
+class HintRequest(PlayerRequest):
+    tier: int | None = None
+
+
+class RestoreRequest(PlayerRequest):
+    progress: dict[str, Any]
+
+
+class StageRequest(PlayerRequest):
+    stage: int
+
+
 def _quest_call(function, *args):
     try:
         return function(*args)
@@ -83,9 +95,14 @@ def quest_reset(request: PlayerRequest):
     return _quest_call(quest_manager.reset, request.player_id)
 
 
+@app.post("/api/quest/restore")
+def quest_restore(request: RestoreRequest):
+    return _quest_call(quest_manager.restore, request.player_id, request.progress)
+
+
 @app.post("/api/quest/hint")
-def quest_hint(request: PlayerRequest):
-    return _quest_call(quest_manager.hint, request.player_id)
+def quest_hint(request: HintRequest):
+    return _quest_call(quest_manager.hint, request.player_id, request.tier)
 
 
 @app.post("/api/quest/verify")
@@ -113,14 +130,19 @@ def quest_next(request: PlayerRequest):
     return _quest_call(quest_manager.next, request.player_id)
 
 
+@app.post("/api/quest/stage")
+def quest_stage(request: StageRequest):
+    return _quest_call(quest_manager.select_stage, request.player_id, request.stage)
+
+
 @app.post("/api/quest/bonus")
 def quest_bonus(request: PlayerRequest):
     return _quest_call(quest_manager.bonus, request.player_id)
 
 
 @app.post("/api/quest/bonus/hint")
-def quest_bonus_hint(request: PlayerRequest):
-    return _quest_call(quest_manager.hint_bonus, request.player_id)
+def quest_bonus_hint(request: HintRequest):
+    return _quest_call(quest_manager.hint_bonus, request.player_id, request.tier)
 
 
 @app.post("/api/quest/bonus/verify")

@@ -1,152 +1,106 @@
 LEVELS = [
     {
-        "id": "caesar",
-        "title": "The Shifted Dispatch",
-        "cipher": "caesar",
-        "briefing": (
-            "A field analyst intercepted a dispatch from the eastern station. "
-            "Recover its meeting point before the courier arrives."
-        ),
-        "comparison": "exact",
-        "variants": [
-            {
-                "plaintext": "Meet at the north gate.",
-                "key_data": {"shift": 3},
-                "key_clue": "The alphabet was rotated forward by a small number; punctuation stays unchanged.",
-                "hints": [
-                    "Each letter has been shifted by the same amount.",
-                    "The shift is three places forward.",
-                    "For decryption, move each letter back by 3.",
-                ],
-            },
-            {
-                "plaintext": "The signal is clear.",
-                "key_data": {"shift": 5},
-                "key_clue": "A short forward rotation was used; spaces and punctuation are untouched.",
-                "hints": [
-                    "Undo one fixed alphabet rotation.",
-                    "The shift is five places forward.",
-                    "For decryption, move each letter back by 5.",
-                ],
-            },
-        ],
-    },
-    {
-        "id": "columnar",
-        "title": "Columns in the Archive",
-        "cipher": "columnar",
-        "briefing": (
-            "A paper ledger was rearranged before it reached headquarters. "
-            "Reassemble the message to identify the safe location."
-        ),
-        "comparison": "unpadded",
-        "pad_char": "X",
-        "variants": [
-            {
-                "plaintext": "MEET AT THE OLD STATION",
-                "key_data": {"key": "ORBIT", "pad_char": "X"},
-                "key_clue": "The five-letter keyword begins with O. Spaces occupy grid cells too.",
-                "hints": [
-                    "Write the message in rows under the keyword; columns are read alphabetically.",
-                    "The keyword ends in T and contains the letters O, R, B, I, T.",
-                    "The keyword is ORBIT.",
-                ],
-            },
-            {
-                "plaintext": "RENDEZVOUS AT SUNSET",
-                "key_data": {"key": "LAMP", "pad_char": "X"},
-                "key_clue": "The keyword has four letters and begins with L.",
-                "hints": [
-                    "The key letters determine the order in which columns are read.",
-                    "The keyword ends in P and has A as its second letter.",
-                    "The keyword is LAMP.",
-                ],
-            },
-        ],
-    },
-    {
-        "id": "xor",
-        "title": "The Repeating Signal",
-        "cipher": "xor",
-        "briefing": (
-            "A short radio burst contains a location report encoded with a "
-            "repeating one-time-style key. Recover the analyst's note."
-        ),
-        "comparison": "exact",
-        "variants": [
-            {
-                "plaintext": "CHECK THE EAST GATE",
-                "key_data": {"key": "NOVA"},
-                "key_clue": "The repeating key has four characters and starts with N.",
-                "hints": [
-                    "The same key characters repeat across the full message.",
-                    "The key's second character is O and its last is A.",
-                    "The key is NOVA.",
-                ],
-            },
-            {
-                "plaintext": "THE FILE IS SECURE",
-                "key_data": {"key": "LENS"},
-                "key_clue": "A four-character repeating key was used; its first character is L.",
-                "hints": [
-                    "XOR each intercepted character with the matching repeated key character.",
-                    "The key ends with NS.",
-                    "The key is LENS.",
-                ],
-            },
-        ],
-    },
-    {
-        "id": "hill",
-        "title": "Matrix at the Checkpoint",
-        "cipher": "hill",
-        "briefing": (
-            "An intercepted field note was transformed in fixed-size letter "
-            "blocks. Decode it to reveal the rendezvous instruction."
-        ),
+        "id": "polybius",
+        "title": "Coordinates at the Gate",
+        "cipher": "polybius",
+        "briefing": "A field note was reduced to grid coordinates. Read the square and recover the location.",
         "comparison": "letters",
         "variants": [
             {
-                "plaintext": "MEETATNOON",
-                "key_data": {"matrix": [[3, 3], [2, 5]]},
-                "key_clue": "A 2x2 invertible matrix was used; its determinant is 9 modulo 26.",
-                "hints": [
-                    "Convert letters to numbers A=0 through Z=25 and decrypt in pairs.",
-                    "The first row of the key matrix is [3, 3].",
-                    "Use the key matrix [[3, 3], [2, 5]].",
-                ],
+                "plaintext": "MEET AT THE NORTH GATE",
+                "key_data": {},
+                "key_clue": "Use the standard 5×5 square; J shares I, and / marks a space.",
+                "hints": ["Each two-digit token is a row and column.", "Coordinates run from 1 to 5.", "Decode 32 15 15 44 / 11 44 / 44 23 15 / 33 34 42 44 23 / 22 11 44 15."],
             },
             {
-                "plaintext": "SAFEHOUSE",
-                "key_data": {"matrix": [[3, 3], [2, 5]]},
-                "key_clue": "A 2x2 invertible matrix was used; its determinant is 9 modulo 26.",
-                "hints": [
-                    "Convert letters to numbers A=0 through Z=25 and decrypt in pairs.",
-                    "The first row of the key matrix is [3, 3].",
-                    "Use the key matrix [[3, 3], [2, 5]].",
-                ],
+                "plaintext": "SAFE HOUSE",
+                "key_data": {},
+                "key_clue": "The standard square omits J; a slash separates the two words.",
+                "hints": ["Split the message into coordinate pairs.", "Read row first, then column; J shares I's square.", "Use the Cipher Reference grid to decode each pair."],
+            },
+        ],
+    },
+    {
+        "id": "rail_fence",
+        "title": "The Zig-Zag Dispatch",
+        "cipher": "rail_fence",
+        "briefing": "A short dispatch was written down the rails, then read across. Reconstruct the zig-zag.",
+        "comparison": "letters",
+        "variants": [
+            {
+                "plaintext": "MEET AT THE NORTH GATE",
+                "key_data": {"rails": 3},
+                "key_clue": "Three rails were used; spaces count as characters.",
+                "hints": ["Write the ciphertext in a repeating down-and-up zig-zag.", "The pattern reaches the third rail before turning.", "Use 3 rails, preserving spaces."],
+            },
+            {
+                "plaintext": "TAKE THE EAST ROAD",
+                "key_data": {"rails": 4},
+                "key_clue": "Four rails were used, including the spaces.",
+                "hints": ["Rebuild a diagonal zig-zag across four rows.", "The rail sequence is 1, 2, 3, 4, 3, 2, then repeat.", "Decrypt with 4 rails."],
+            },
+        ],
+    },
+    {
+        "id": "xor_fixed",
+        "title": "The Fixed-Key Signal",
+        "cipher": "xor_fixed",
+        "briefing": "A radio burst is encoded as hexadecimal. Apply the lab's repeating fixed-key XOR.",
+        "comparison": "letters",
+        "variants": [
+            {
+                "plaintext": "CHECK THE EAST GATE",
+                "key_data": {"key": "SECRETKEY"},
+                "key_clue": "The fixed lab key is SECRETKEY; ciphertext is hexadecimal.",
+                "hints": ["Convert each hex pair into one byte.", "XOR the bytes against the repeating key.", "Use the fixed key SECRETKEY."],
+            },
+            {
+                "plaintext": "THE FILE IS SECURE",
+                "key_data": {"key": "SECRETKEY"},
+                "key_clue": "The fixed key is SECRETKEY and repeats from the first byte.",
+                "hints": ["Hex pairs represent encoded bytes.", "The key restarts after its ninth byte.", "Use SECRETKEY to decrypt."],
+            },
+        ],
+    },
+    {
+        "id": "nihilist",
+        "title": "Nihilist Field Cipher",
+        "cipher": "nihilist",
+        "briefing": "Subtract the repeating keyword coordinates from the intercepted totals to recover the message.",
+        "comparison": "letters",
+        "variants": [
+            {
+                "plaintext": "MEET AT NOON",
+                "key_data": {"key": "ORBIT", "square_key": "CIPHER"},
+                "key_clue": "Cipher keyword: ORBIT. Square keyword: CIPHER. Spaces are removed before encoding.",
+                "hints": ["Each total is plaintext coordinate + key coordinate.", "Use the CIPHER-keyed square and repeat ORBIT.", "Subtract each ORBIT coordinate from the corresponding total."],
+            },
+            {
+                "plaintext": "SAFE HOUSE",
+                "key_data": {"key": "LAMP", "square_key": "CIPHER"},
+                "key_clue": "Cipher keyword: LAMP. Square keyword: CIPHER.",
+                "hints": ["The ciphertext is a sequence of coordinate sums.", "The key cycles through L-A-M-P.", "Subtract each key coordinate using the CIPHER square."],
             },
         ],
     },
     {
         "id": "rsa",
-        "title": "The Public-Key Intercept",
+        "title": "The RSA Intercept",
         "cipher": "rsa",
-        "briefing": (
-            "Headquarters recovered an RSA transmission. Use the public-key "
-            "clues to reconstruct the private key and read the payload."
-        ),
-        "comparison": "exact",
+        "briefing": "Recover the private exponent from the small-prime clues, then decrypt the integer blocks.",
+        "comparison": "letters",
         "variants": [
             {
-                "plaintext": "SAFEHOUSE",
+                "plaintext": "SAFE HOUSE",
                 "key_data": {"p": 61, "q": 53},
-                "key_clue": "Public key: e=7, n=3233. The modulus is a product of two primes.",
-                "hints": [
-                    "Factor n, then compute phi(n)=(p-1)(q-1).",
-                    "The prime factors are 61 and 53.",
-                    "The private exponent is d=1783; decrypt each block with (d, 3233).",
-                ],
+                "key_clue": "Educational RSA: p=61, q=53, e=7, n=3233. Cipher blocks encode ASCII characters.",
+                "hints": ["Compute φ(n)=(p−1)(q−1).", "Find d such that 7d ≡ 1 (mod φ(n)).", "d=1783; decrypt every block with d and n=3233."],
+            },
+            {
+                "plaintext": "MEET AT DAWN",
+                "key_data": {"p": 61, "q": 53},
+                "key_clue": "Public key e=7, n=3233; the primes are 61 and 53.",
+                "hints": ["Factor n and compute its totient.", "The totient is 3120.", "Use private exponent d=1783 with modulus 3233."],
             },
         ],
     },

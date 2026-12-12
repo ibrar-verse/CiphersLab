@@ -5,26 +5,21 @@ import uuid
 from engine.cipher_engine import generate_rsa_keys, run_cipher
 from game.levels import LEVELS
 
-
 HINT_PENALTIES = (5, 10, 15)
 BASE_POINTS = 100
 
 
 def _ciphertext_text(ciphertext):
     if isinstance(ciphertext, list):
-        return ", ".join(str(block) for block in ciphertext)
+        return " ".join(str(block) for block in ciphertext)
     return ciphertext
 
 
-def _normalize_answer(answer, comparison, pad_char="X"):
+def _normalize_answer(answer, comparison):
     value = answer.strip()
     if comparison == "letters":
-        value = "".join(char for char in value.upper() if char.isalpha())
-        return value.rstrip(pad_char.upper())
-    if comparison == "unpadded":
-        value = re.sub(r"\s+", "", value).upper()
-        return value.rstrip(pad_char.upper())
-    return value.casefold()
+        return "".join(char for char in value.upper() if char.isalnum()).replace("J", "I")
+    return re.sub(r"\s+", " ", value).casefold()
 
 
 class QuestManager:
@@ -34,48 +29,84 @@ class QuestManager:
     def start(self, player_id):
         self._validate_player_id(player_id)
         if player_id not in self._players:
-            self._players[player_id] = {
-                "level_index": 0,
-                "score": 0,
-                "streak": 0,
-                "challenge": self._make_challenge(0),
-                "completed": False,
-                "bonus": None,
-            }
+            self._players[player_id] = self._new_player()
         return self._public_state(player_id)
 
     def reset(self, player_id):
         self._validate_player_id(player_id)
-        self._players[player_id] = {
+        self._players[player_id] = self._new_player()
+        return self._public_state(player_id)
+
+    @staticmethod
+    def _new_player():
+        return {
             "level_index": 0,
             "score": 0,
             "streak": 0,
-            "challenge": self._make_challenge(0),
+            "challenge": None,
+            "challenges": {},
             "completed": False,
             "bonus": None,
         }
+
+    def restore(self, player_id, progress):
+        self._validate_player_id(player_id)
+        if not isinstance(progress, dict):
+            raise ValueError("Quest progress must be an object.")
+        level = self._bounded_int(progress.get("level", 1), "level", 1, len(LEVELS))
+        score = self._bounded_int(progress.get("score", 0), "score", 0, 10000000)
+        streak = self._bounded_int(progress.get("streak", 0), "streak", 0, len(LEVELS))
+        completed = progress.get("completed", False)
+        solved = progress.get("solved", False)
+        if not isinstance(completed, bool) or not isinstance(solved, bool):
+            raise ValueError("Quest completion values must be boolean.")
+
+        player = self._new_player()
+        player["level_index"] = level - 1
+        player["score"] = score
+        player["streak"] = streak
+        player["completed"] = completed and level == len(LEVELS)
+        player["challenge"] = self._make_challenge(level - 1)
+        player["challenge"]["solved"] = (solved or player["completed"])
+        self._players[player_id] = player
         return self._public_state(player_id)
+
+    @staticmethod
+    def _bounded_int(value, name, minimum, maximum):
+        if isinstance(value, bool):
+            raise ValueError(f"{name} must be an integer.")
+        try:
+            number = int(value)
+        except (TypeError, ValueError):
+            raise ValueError(f"{name} must be an integer.") from None
+        if str(number) != str(value).strip() and not isinstance(value, int):
+            raise ValueError(f"{name} must be an integer.")
+        if not minimum <= number <= maximum:
+            raise ValueError(f"{name} must be between {minimum} and {maximum}.")
+        return number
 
     @staticmethod
     def _validate_player_id(player_id):
         if not isinstance(player_id, str) or not player_id.strip() or len(player_id) > 100:
             raise ValueError("A valid player_id is required.")
 
-    def hint(self, player_id):
+    def hint(self, player_id, tier=None):
         player = self._player(player_id)
-        return self._request_hint(player, player["challenge"])
+        return self._request_hint(player, player["challenge"], tier)
 
-    def hint_bonus(self, player_id):
+    def hint_bonus(self, player_id, tier=None):
         player = self._player(player_id)
         if player["bonus"] is None:
             raise ValueError("Generate a bonus challenge first.")
-        return self._request_hint(player, player["bonus"])
+        return self._request_hint(player, player["bonus"], tier)
 
     @staticmethod
-    def _request_hint(player, challenge):
+    def _request_hint(player, challenge, tier):
         if challenge["solved"]:
             raise ValueError("This mission is already solved.")
         hint_index = challenge["hints_used"]
+        if tier is not None and tier != hint_index + 1:
+            raise ValueError("Hints must be requested in order, one tier at a time.")
         if hint_index >= len(challenge["hints"]):
             raise ValueError("All hints for this mission have been used.")
         challenge["hints_used"] += 1
@@ -112,10 +143,8 @@ class QuestManager:
                 "streak": player["streak"],
             }
 
-        expected = _normalize_answer(
-            challenge["plaintext"], challenge["comparison"], challenge["pad_char"]
-        )
-        submitted = _normalize_answer(answer, challenge["comparison"], challenge["pad_char"])
+        expected = _normalize_answer(challenge["plaintext"], challenge["comparison"])
+        submitted = _normalize_answer(answer, challenge["comparison"])
         if expected != submitted:
             player["streak"] = 0
             return {
@@ -127,15 +156,12 @@ class QuestManager:
             }
 
         challenge["solved"] = True
-        points = max(
-            0,
-            BASE_POINTS
-            + min(player["streak"] * 10, 50)
-            + (25 if challenge["hints_used"] == 0 else 0)
-            - challenge["hint_penalty"],
-        )
+        points = max(0, BASE_POINTS + min(player["streak"] * 10, 50)
+                     + (25 if challenge["hints_used"] == 0 else 0)
+                     - challenge["hint_penalty"])
         player["score"] += points
         player["streak"] += 1
+        player["challenges"][challenge["level_index"]] = challenge
         return {
             "correct": True,
             "already_solved": False,
@@ -169,10 +195,27 @@ class QuestManager:
             raise RuntimeError(result["error"])
         return {"output": result["output"], "trace": result["trace"]}
 
+    def select_stage(self, player_id, stage):
+        player = self._player(player_id)
+        stage_index = self._bounded_int(stage, "stage", 1, len(LEVELS)) - 1
+        if stage_index > player["level_index"]:
+            raise ValueError("Complete the earlier missions before selecting this stage.")
+        if stage_index == player["level_index"]:
+            challenge = player["challenge"]
+        else:
+            challenge = player["challenges"].get(stage_index)
+        if challenge is None:
+            raise ValueError("This mission is not available yet.")
+        player["challenge"] = challenge
+        player["bonus"] = None
+        return self._public_state(player_id)
+
     def next(self, player_id):
         player = self._player(player_id)
         if player["completed"]:
             return self._public_state(player_id)
+        if player["challenge"]["level_index"] != player["level_index"]:
+            raise ValueError("Return to your current mission before continuing.")
         if not player["challenge"]["solved"]:
             raise ValueError("Solve the current mission before continuing.")
         next_index = player["level_index"] + 1
@@ -181,6 +224,7 @@ class QuestManager:
             return self._public_state(player_id)
         player["level_index"] = next_index
         player["challenge"] = self._make_challenge(next_index)
+        player["bonus"] = None
         return self._public_state(player_id)
 
     def bonus(self, player_id):
@@ -190,20 +234,29 @@ class QuestManager:
 
     def campaign(self, player_id):
         player = self._player(player_id)
+        if player["challenge"] is None:
+            player["challenge"] = self._make_challenge(player["level_index"])
         return self._public_state(player_id, campaign=True)
 
     def _player(self, player_id):
         self._validate_player_id(player_id)
         if player_id not in self._players:
             raise ValueError("Quest session not found. Start a quest first.")
-        return self._players[player_id]
+        player = self._players[player_id]
+        if player["challenge"] is None:
+            player["challenge"] = self._make_challenge(player["level_index"])
+        return player
 
     def _make_challenge(self, level_index, bonus=False):
         level = LEVELS[level_index]
         variant = random.choice(level["variants"])
+        plaintext = variant["plaintext"]
+        if bonus:
+            suffix = "".join(random.choice("ABCDEFGHJKLMNPQRSTUVWXYZ") for _ in range(5))
+            plaintext = f"{plaintext} {suffix}"
         key_data = dict(variant["key_data"])
         encrypt_result = run_cipher(
-            level["cipher"], "encrypt", variant["plaintext"], key_data, enable_trace=False
+            level["cipher"], "encrypt", plaintext, key_data, enable_trace=False
         )
         if not encrypt_result["success"]:
             raise RuntimeError(encrypt_result["error"])
@@ -216,18 +269,18 @@ class QuestManager:
         else:
             decrypt_key_data = key_data
 
+        ciphertext = encrypt_result["output"]
         check = run_cipher(
             level["cipher"],
             "decrypt",
-            _ciphertext_text(encrypt_result["output"]),
+            _ciphertext_text(ciphertext),
             decrypt_key_data,
             enable_trace=False,
         )
         if not check["success"]:
             raise RuntimeError(check["error"])
-        pad_char = level.get("pad_char", "X")
-        if _normalize_answer(check["output"], level["comparison"], pad_char) != _normalize_answer(
-            variant["plaintext"], level["comparison"], pad_char
+        if _normalize_answer(check["output"], level["comparison"]) != _normalize_answer(
+            plaintext, level["comparison"]
         ):
             raise RuntimeError(f"Generated {level['cipher']} challenge failed its round-trip check.")
 
@@ -237,12 +290,11 @@ class QuestManager:
             "cipher": level["cipher"],
             "title": level["title"],
             "briefing": (
-                "A randomized intercept has been prepared from the lab's cipher library."
-                if bonus
-                else level["briefing"]
+                "A fresh randomized intercept is ready for analysis."
+                if bonus else level["briefing"]
             ),
-            "ciphertext": encrypt_result["output"],
-            "plaintext": variant["plaintext"],
+            "ciphertext": ciphertext,
+            "plaintext": plaintext,
             "decrypt_key_data": decrypt_key_data,
             "key_clue": variant["key_clue"],
             "hints": variant["hints"],
@@ -250,7 +302,6 @@ class QuestManager:
             "hint_penalty": 0,
             "solved": False,
             "comparison": level["comparison"],
-            "pad_char": pad_char,
             "bonus": bonus,
         }
 
@@ -264,9 +315,7 @@ class QuestManager:
             "score": player["score"],
             "streak": player["streak"],
             "completed": player["completed"],
-            "challenge": self._challenge_view(
-                challenge, player, bonus=challenge["bonus"]
-            ),
+            "challenge": self._challenge_view(challenge, player, bonus=challenge["bonus"]),
         }
 
     @staticmethod
@@ -275,15 +324,18 @@ class QuestManager:
             "id": challenge["id"],
             "level": challenge["level_index"] + 1,
             "total_levels": len(LEVELS),
-            "title": "Bonus Intercept" if bonus else challenge["title"],
+            "title": "Endless Challenge" if bonus else challenge["title"],
             "briefing": challenge["briefing"],
             "cipher_type": challenge["cipher"],
             "ciphertext": challenge["ciphertext"],
             "ciphertext_display": _ciphertext_text(challenge["ciphertext"]),
             "key_clue": challenge["key_clue"],
             "hints_remaining": len(challenge["hints"]) - challenge["hints_used"],
+            "hints_used": challenge["hints_used"],
+            "used_hints": challenge["hints"][:challenge["hints_used"]],
             "solved": challenge["solved"],
             "bonus": bonus,
             "score": player["score"],
             "streak": player["streak"],
+            "completed": player["completed"],
         }

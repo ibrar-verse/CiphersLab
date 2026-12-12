@@ -1,46 +1,43 @@
 # CipherQuest Lab
 
-An interactive educational cryptography lab and puzzle game built from scratch in Python. Explore how classical and asymmetric ciphers work under the hood with step-by-step execution tracing (`TraceSteps`), or test your decryption skills in **Quest Mode**.
+CipherQuest Lab is an interactive cryptography learning app. Lab Mode runs five educational ciphers through a single validated dispatcher and provides detailed `TraceSteps` output. Quest Mode turns the same implementations into a five-stage decryption challenge.
 
-## Features
+## Active ciphers
 
-- **5 Cryptography Algorithms Built from Scratch:** No external crypto libraries—every cipher is implemented cleanly in Python with modular arithmetic, matrix math, and bit operations.
-- **Step-by-Step Execution Tracing (`TraceSteps`):** Inspect every transformation (shifts, matrix multiplications mod 26, grid transpositions, XOR operations, and RSA modular exponentiation).
-- **Lab Mode:** Interactive sandbox to encrypt and decrypt messages across all 5 ciphers, load preset examples, and step through execution traces.
-- **Quest Mode:** Progressive 5-stage spy/analyst decryption challenge with a 3-tier hint system, scoring, and solution trace viewer.
-- **Light & Dark Theme:** Clean, responsive web interface.
+| Cipher | Core module | Notes |
+| --- | --- | --- |
+| **Polybius** | `core/member_two_polybius.py` | Standard 5×5 square; J maps to I and `/` represents spaces. |
+| **Rail Fence** | `core/member_four_rail-fence.py` | Zig-zag transposition with a configurable rail count. |
+| **Fixed-Key XOR** | `core/member_three_xor_fixed.py` | Repeating UTF-8 byte key; defaults to `SECRETKEY`; output is hexadecimal. |
+| **Nihilist** | `core/member_one_nihlist.py` | Adds plaintext and repeating-key coordinates from a keyworded Polybius square. |
+| **RSA** | `core/member_five_rsa.py` | Educational prime validation, key generation, and per-character modular exponentiation. |
 
-## Implemented Algorithms
+RSA and the other ciphers here are for learning only; the small-key RSA and fixed-key XOR are not suitable for protecting real data.
 
-| Cipher | Module | Key Highlights |
-| :--- | :--- | :--- |
-| **XOR Cipher** | `core/member_one_xor.py` | Bitwise symmetric encryption and decryption |
-| **Hill Cipher** | `core/member_two_hill.py` | 2×2 & 3×3 matrix encryption, determinant & modular inverse mod 26 |
-| **Columnar Transposition** | `core/member_three_col.py` | Keyword-ordered grid transposition with padding support |
-| **Caesar Shift** | `core/member_four_caesar.py` | Modulo-26 letter shifting with case and punctuation preservation |
-| **RSA Asymmetric Cipher** | `core/member_five_rsa.py` | Prime validation, key generation (`n`, `φ(n)`, `e`, `d`), and modular exponentiation |
+## Architecture
 
-## Project Structure
+- `core/` contains the cipher algorithms and the shared `TraceSteps` implementation.
+- `engine/cipher_engine.py` validates input, routes cipher operations, and returns a consistent `{success, output, trace, error}` response.
+- `game/levels.py` defines the ordered Polybius, Rail Fence, Fixed-Key XOR, Nihilist, and RSA missions. `game/quest_manager.py` generates and verifies challenges, manages hints and scoring, and builds solution traces from the engine.
+- `ui/app.py` serves the FastAPI application and JSON APIs. `ui/templates/` and `ui/static/` provide the responsive browser interface.
 
-```text
-cipherquest_lab/
-├── core/
-│   ├── alphabet_utils.py       # A-Z <-> 0-25 conversion helpers
-│   ├── trace.py                # TraceSteps step-by-step logger
-│   ├── member_one_xor.py       # XOR cipher
-│   ├── member_two_hill.py      # Hill cipher (2x2 & 3x3)
-│   ├── member_three_col.py     # Columnar transposition cipher
-│   ├── member_four_caesar.py   # Caesar shift cipher
-│   └── member_five_rsa.py      # RSA keygen, encrypt, decrypt
-├── engine/
-│   └── cipher_engine.py        # Unified dispatcher & input validation
-├── game/
-│   ├── levels.py               # Quest mission definitions
-│   └── quest_manager.py        # Scoring, hints & verification
-├── ui/
-│   ├── app.py                  # Web server entry point
-│   ├── templates/index.html    # Single-page web UI
-│   └── static/                 # Stylesheets & frontend logic
-├── run.py                      # Local development launcher
-├── requirements.txt            # Python dependencies
-└── vercel.json                 # Vercel deployment configuration
+## Run locally
+
+Python 3.10 or later is recommended.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python run.py
+```
+
+Open <http://127.0.0.1:8000>. `python main.py` is also supported.
+
+## Deploy to Vercel
+
+1. Import the repository in Vercel and select the project root.
+2. Keep the included `vercel.json` configuration, which routes requests to the FastAPI app in `ui/app.py`.
+3. Deploy. The frontend and API are served by the same Python application; quest score and stage progress are mirrored in browser `localStorage` so the app can restore progress after a serverless instance is restarted.
+
+Vercel's Python runtime and the local environment both resolve template and static assets relative to `Path(__file__).resolve().parent`.

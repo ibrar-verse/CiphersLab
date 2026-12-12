@@ -16,75 +16,67 @@
     <header class="topbar">
       <a class="brand" href="/" aria-label="CipherQuest Lab home">
         <span class="brand-mark" aria-hidden="true">CQ</span>
-        <span><strong>CipherQuest</strong><small>LAB / FIELD INTELLIGENCE</small></span>
+        <span><strong>CipherQuest</strong><small>CRYPTOGRAPHY LAB</small></span>
       </a>
       <div class="header-actions">
-        <span class="system-status"><i></i> SYSTEM READY</span>
-        <button class="icon-button" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme">
-          <span aria-hidden="true">◐</span>
-        </button>
+        <span class="system-status"><i></i> LAB READY</span>
+        <button class="icon-button" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><span aria-hidden="true">◐</span></button>
       </div>
     </header>
 
     <main>
       <section class="intro">
         <div>
-          <p class="eyebrow">TRAINING TERMINAL <span>/</span> 01</p>
-          <h1>Think like a<br><em>codebreaker.</em></h1>
-          <p class="intro-copy">Explore the mechanics behind classic ciphers, then put your skills to work in the field.</p>
+          <p class="eyebrow">CIPHERQUEST / TRAINING LAB</p>
+          <h1>Understand the<br><em>hidden message.</em></h1>
+          <p class="intro-copy">Explore five ciphers hands-on, inspect every transformation, and practice decoding in a guided field quest.</p>
         </div>
-        <div class="intro-aside">
-          <span class="aside-index">FIELD NOTE 001</span>
-          <p>Every cipher tells a story.<br>Learn to read between the letters.</p>
-          <span class="aside-rule"></span>
-        </div>
+        <aside class="intro-aside"><span class="aside-index">LEARN BY DOING</span><p>Clear methods.<br>Transparent steps.</p><span class="aside-rule"></span></aside>
       </section>
 
       <nav class="mode-tabs" aria-label="Training modes">
-        <button class="mode-tab active" data-mode="lab" type="button"><span class="tab-index">01</span> Cipher Lab</button>
-        <button class="mode-tab" data-mode="quest" type="button"><span class="tab-index">02</span> Field Quest</button>
+        <button class="mode-tab active" data-mode="lab" type="button"><span class="tab-index">01</span> Lab Mode</button>
+        <button class="mode-tab" data-mode="quest" type="button"><span class="tab-index">02</span> Quest Mode</button>
+        <button class="mode-tab" data-mode="reference" type="button"><span class="tab-index">03</span> Cipher Reference</button>
         <span class="tab-indicator"></span>
       </nav>
 
       <section class="mode-panel active" id="lab-panel" aria-labelledby="lab-heading">
         <div class="section-heading">
           <div><p class="eyebrow">SANDBOX</p><h2 id="lab-heading">Cipher Lab</h2></div>
-          <p>Configure a cipher, run a message, inspect every step.</p>
+          <p>Choose an operation, configure its parameters, and follow the trace.</p>
         </div>
         <div class="lab-layout">
           <div class="card lab-controls">
             <div class="field-row">
               <label class="field">Cipher
                 <select id="cipher-select">
-                  <option value="caesar">Caesar</option>
-                  <option value="columnar">Columnar transposition</option>
-                  <option value="xor">XOR</option>
-                  <option value="hill">Hill matrix</option>
+                  <option value="polybius">Polybius square</option>
+                  <option value="rail_fence">Rail Fence</option>
+                  <option value="xor_fixed">Fixed-Key XOR</option>
+                  <option value="nihilist">Nihilist</option>
                   <option value="rsa">RSA</option>
                 </select>
               </label>
               <label class="field">Operation
-                <select id="operation-select">
-                  <option value="encrypt">Encrypt</option>
-                  <option value="decrypt">Decrypt</option>
-                </select>
+                <select id="operation-select"><option value="encrypt">Encrypt</option><option value="decrypt">Decrypt</option></select>
               </label>
             </div>
             <label class="field">Input message
               <textarea id="input-text" rows="5" placeholder="Type or paste a message..."></textarea>
             </label>
-            <div class="field-label-row"><span class="field-title">KEY CONFIGURATION</span><button class="text-button" id="load-example" type="button">Load example ↗</button></div>
+            <div class="field-label-row"><span class="field-title">PARAMETERS</span><button class="text-button" id="load-example" type="button">Load sample ↗</button></div>
             <div id="key-config" class="key-config" aria-live="polite"></div>
             <button id="run-cipher" class="button button-primary full-button" type="button">Run encryption <span aria-hidden="true">→</span></button>
           </div>
           <div class="lab-results">
             <article class="card output-card">
-              <div class="card-heading"><div><p class="eyebrow">RESULT</p><h3>Output</h3></div><div class="button-group"><button class="small-button" id="copy-output" type="button">Copy</button><button class="small-button" id="swap-output" type="button">Send to input ↓</button></div></div>
+              <div class="card-heading"><div><p class="eyebrow">RESULT</p><h3>Output</h3></div><div class="button-group"><button class="small-button" id="copy-output" type="button">Copy output</button><button class="small-button" id="swap-output" type="button">Use as input</button></div></div>
               <pre id="output-text" class="output-content placeholder">Your result will appear here.</pre>
               <p id="lab-error" class="inline-error" role="alert"></p>
             </article>
             <article class="card trace-card">
-              <div class="card-heading"><div><p class="eyebrow">TRANSPARENT BY DESIGN</p><h3>Execution trace</h3></div><div class="button-group"><button class="small-button" id="play-trace" type="button" disabled>▶ Play steps</button><button class="small-button" id="show-all" type="button" disabled>Show all</button></div></div>
+              <div class="card-heading"><div><p class="eyebrow">TRANSPARENT BY DESIGN</p><h3>Execution trace</h3></div><div class="button-group trace-controls"><button class="small-button" id="play-trace" type="button" disabled>▶ Play</button><button class="small-button" id="pause-trace" type="button" disabled>Ⅱ Pause</button><button class="small-button" id="next-trace" type="button" disabled>Next step</button><button class="small-button" id="show-all" type="button" disabled>Show all</button></div></div>
               <div id="trace-list" class="trace-list"><p class="empty-note">Run a cipher to see its execution trace.</p></div>
             </article>
           </div>
@@ -93,57 +85,64 @@
 
       <section class="mode-panel" id="quest-panel" aria-labelledby="quest-heading" hidden>
         <div class="section-heading">
-          <div><p class="eyebrow">OPERATIONS</p><h2 id="quest-heading">Field Quest</h2></div>
-          <p>Five intercepted messages. One analyst standing between the signal and the silence.</p>
+          <div><p class="eyebrow">GUIDED PRACTICE</p><h2 id="quest-heading">Field Quest</h2></div>
+          <p>Five missions from grid coordinates to public-key cryptography.</p>
         </div>
         <div class="quest-topline">
-          <div class="mission-progress"><div class="progress-label"><span id="level-label">MISSION 01 / 05</span><span id="progress-value">0%</span></div><div class="progress-track"><span id="progress-fill"></span></div><div class="level-dots" id="level-dots"></div></div>
-          <div class="scoreboard"><div><span class="eyebrow">TOTAL SCORE</span><strong id="score-value">000</strong></div><div><span class="eyebrow">STREAK</span><strong id="streak-value">00 <small>in a row</small></strong></div></div>
+          <div class="mission-progress"><div class="progress-label"><span id="level-label">MISSION 01 / 05</span><span id="progress-value">20%</span></div><div class="progress-track"><span id="progress-fill"></span></div><div class="level-dots" id="level-dots" aria-label="Quest stages"></div></div>
+          <div class="scoreboard"><div><span class="eyebrow">SCORE</span><strong id="score-value">000</strong></div><div><span class="eyebrow">STREAK</span><strong id="streak-value">00 <small>in a row</small></strong></div></div>
         </div>
         <div id="quest-content" class="quest-content">
           <article class="card mission-card">
-            <div class="mission-meta"><span id="mission-type" class="status-badge">CAESAR CIPHER</span><span id="mission-index" class="muted-label">MISSION 01</span></div>
+            <div class="mission-meta"><span id="mission-type" class="status-badge">POLYBIUS</span><span id="mission-index" class="muted-label">MISSION 01</span></div>
             <h3 id="mission-title">Establishing secure link…</h3>
             <p id="mission-briefing" class="mission-briefing">Loading the next intercepted message.</p>
-            <div class="intercept-label"><span>INTERCEPTED MESSAGE</span><span id="cipher-hint-label">ENCRYPTED</span></div>
+            <div class="intercept-label"><span>INTERCEPTED CIPHERTEXT</span><span>DECODE TO CONTINUE</span></div>
             <pre id="intercepted-text" class="intercepted-text"></pre>
-            <div class="key-clue"><span class="clue-icon" aria-hidden="true">i</span><div><span>FIELD CLUE</span><p id="key-clue"></p></div></div>
+            <div class="key-clue"><span class="clue-icon" aria-hidden="true">i</span><div><span>KEY & PARAMETER CLUE</span><p id="key-clue"></p></div></div>
             <div class="answer-area">
-              <label class="field">Decoded message
-                <input id="quest-answer" type="text" autocomplete="off" placeholder="Enter the recovered plaintext...">
+              <label class="field">Recovered plaintext
+                <input id="quest-answer" type="text" autocomplete="off" placeholder="Enter the decoded message...">
               </label>
-              <button id="verify-answer" class="button button-primary" type="button">Verify answer <span aria-hidden="true">→</span></button>
+              <button id="verify-answer" class="button button-primary" type="button">Submit answer <span aria-hidden="true">→</span></button>
             </div>
             <div id="quest-feedback" class="quest-feedback" aria-live="polite"></div>
           </article>
           <aside class="quest-sidebar">
             <article class="card hint-card">
-              <div class="card-heading"><div><p class="eyebrow">INTELLIGENCE SUPPORT</p><h3>Progressive hints</h3></div><span id="hints-remaining" class="hint-count">3 left</span></div>
-              <p class="muted-copy">Each request reveals another clue and reduces your mission score.</p>
+              <div class="card-heading"><div><p class="eyebrow">OPTIONAL SUPPORT</p><h3>Progressive hints</h3></div><span id="hints-remaining" class="hint-count">3 left</span></div>
+              <p class="muted-copy">Reveal one tier at a time. Hints reduce the points awarded for this mission.</p>
               <div id="hint-history" class="hint-history"></div>
-              <button id="request-hint" class="button button-secondary full-button" type="button">Request next hint <span aria-hidden="true">↗</span></button>
+              <div class="hint-buttons">
+                <button class="button button-secondary hint-button" data-tier="1" type="button">Hint 1 · −5</button>
+                <button class="button button-secondary hint-button" data-tier="2" type="button" disabled>Hint 2 · −10</button>
+                <button class="button button-secondary hint-button" data-tier="3" type="button" disabled>Hint 3 · −15</button>
+              </div>
             </article>
-            <article class="card field-note-card"><span class="eyebrow">ANALYST'S NOTE</span><p>Take your time. The trace in Cipher Lab shows exactly how each method transforms a message.</p><button id="open-lab" class="text-button" type="button">Explore the lab ↗</button></article>
+            <article class="card field-note-card"><span class="eyebrow">ANALYST'S NOTE</span><p>Review the cipher reference or open Lab Mode to experiment with any method.</p><button id="open-reference" class="text-button" type="button">Open cipher reference ↗</button></article>
           </aside>
         </div>
-        <div class="quest-actions"><button id="solution-button" class="text-button" type="button" hidden>View solution trace ↗</button><button id="next-mission" class="button button-primary" type="button" hidden>Next mission <span aria-hidden="true">→</span></button><button id="bonus-challenge" class="button button-secondary" type="button">Generate bonus challenge ✳</button><button id="return-campaign" class="text-button" type="button" hidden>Return to mission ↗</button><button id="reset-quest" class="text-button" type="button">Restart quest</button></div>
+        <div class="quest-actions"><button id="solution-button" class="text-button" type="button" hidden>View step-by-step trace ↗</button><button id="next-mission" class="button button-primary" type="button" hidden>Next mission <span aria-hidden="true">→</span></button><button id="bonus-challenge" class="button button-secondary" type="button">Random / endless challenge ↻</button><button id="return-campaign" class="text-button" type="button" hidden>Return to quest ↗</button><button id="reset-quest" class="text-button" type="button">Reset progress</button></div>
+      </section>
+
+      <section class="mode-panel" id="reference-panel" aria-labelledby="reference-heading" hidden>
+        <div class="section-heading"><div><p class="eyebrow">QUICK REFERENCE</p><h2 id="reference-heading">Cipher notes</h2></div><p>Core rules, coordinate conventions, and the RSA relationships used in the lab.</p></div>
+        <div class="reference-grid">
+          <article class="card reference-card"><span class="status-badge">POLYBIUS</span><h3>5 × 5 coordinate square</h3><p class="muted-copy">Read row first, then column. J maps to I; slash marks a word break.</p><div class="polybius-grid" aria-label="Polybius square"><span></span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><b>1</b><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><b>2</b><span>F</span><span>G</span><span>H</span><span>I</span><span>K</span><b>3</b><span>L</span><span>M</span><span>N</span><span>O</span><span>P</span><b>4</b><span>Q</span><span>R</span><span>S</span><span>T</span><span>U</span><b>5</b><span>V</span><span>W</span><span>X</span><span>Y</span><span>Z</span></div></article>
+          <article class="card reference-card"><span class="status-badge">RAIL FENCE</span><h3>Zig-zag transposition</h3><p>Write characters diagonally across the selected number of rails, turn at each edge, then read each rail in sequence. Spaces count.</p><code>Rails: 1 → 2 → … → n → … → 2 → 1</code></article>
+          <article class="card reference-card"><span class="status-badge">FIXED-KEY XOR</span><h3>Byte-wise XOR</h3><p>Each message byte is XORed with repeating key bytes. Ciphertext is hexadecimal; the default fixed key is <code>SECRETKEY</code>.</p><code>plaintext byte XOR key byte = ciphertext byte</code></article>
+          <article class="card reference-card"><span class="status-badge">NIHILIST</span><h3>Coordinate addition</h3><p>Encode plaintext and a repeating keyword using the same keyed Polybius square, then add coordinates. Decryption subtracts the key coordinate.</p><code>cipher number = plaintext coordinate + key coordinate</code></article>
+          <article class="card reference-card"><span class="status-badge">RSA</span><h3>Small-prime demonstration</h3><p>For primes p and q, compute n = pq and φ(n) = (p−1)(q−1). Choose e coprime to φ(n), then find d where ed ≡ 1 (mod φ(n)).</p><code>Encrypt: c = mᵉ mod n · Decrypt: m = cᵈ mod n</code><p class="key-note">Educational only: these small RSA keys are not secure for real data.</p></article>
+        </div>
       </section>
     </main>
-    <footer class="site-footer">
-      <div class="footer-credit">
-        <span>CIPHERQUEST LAB</span>
-        <span>Made by <strong>Abrar Ahmad</strong></span>
-      </div>
-      <nav class="footer-links" aria-label="Creator links">
-        <a href="https://abrarportfolio-delta.vercel.app/" target="_blank" rel="noopener noreferrer">Portfolio <span aria-hidden="true">↗</span></a>
-        <a href="https://github.com/ibrar-verse" target="_blank" rel="noopener noreferrer">GitHub · Ibrar-verse <span aria-hidden="true">↗</span></a>
-      </nav>
-    </footer>
+    <footer class="site-footer"><span>CIPHERQUEST LAB · EDUCATIONAL CRYPTOGRAPHY</span><span>Learn the method. Verify every step.</span></footer>
   </div>
 
   <dialog id="solution-dialog" class="solution-dialog">
     <div class="dialog-heading"><div><p class="eyebrow">AFTER-ACTION REPORT</p><h2>Solution trace</h2></div><button id="close-dialog" class="icon-button" type="button" aria-label="Close solution trace">×</button></div>
     <p id="solution-output" class="solution-output"></p>
+    <div class="button-group dialog-controls"><button class="small-button" id="solution-play" type="button">▶ Play</button><button class="small-button" id="solution-pause" type="button">Ⅱ Pause</button><button class="small-button" id="solution-next" type="button">Next step</button><button class="small-button" id="solution-all" type="button">Show all</button></div>
     <div id="solution-trace" class="trace-list"></div>
   </dialog>
 </body>
